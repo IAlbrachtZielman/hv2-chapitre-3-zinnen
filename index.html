@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HV2 Franse zinnen oefenen</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --line: #b9c9d8;
+      --text: #1f2a36;
+      --accent: #264653;
+      --accent-light: #dce8ee;
+      --good: #dff3e4;
+      --good-border: #5aa469;
+      --bad: #fde7e9;
+      --bad-border: #d96c75;
+      --neutral: #f5f7fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: var(--accent);
+    }
+
+    .intro {
+      margin: 0 0 20px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: var(--accent-light);
+      border-radius: 14px;
+    }
+
+    .hint {
+      font-size: 15px;
+    }
+
+    .sentence-area {
+      margin-top: 20px;
+    }
+
+    .label {
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .dropzone {
+      min-height: 108px;
+      border: 2px dashed var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fbfdff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+
+    .wordbank {
+      min-height: 108px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--neutral);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .slot {
+      min-width: 110px;
+      min-height: 46px;
+      border: 2px dashed #cfd9e3;
+      border-radius: 12px;
+      background: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: 0.2s ease;
+      position: relative;
+    }
+
+    .slot-input {
+      width: 100%;
+      min-width: 90px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      text-align: center;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .slot-input::placeholder {
+      color: #7b8a97;
+      opacity: 1;
+    }
+
+    .slot.has-tile .slot-input {
+      display: none;
+    }
+
+    .slot.over,
+    .wordbank.over {
+      border-color: var(--accent);
+      background: #edf5f8;
+    }
+
+    .tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: white;
+      border: 2px solid var(--line);
+      cursor: grab;
+      font-size: 18px;
+      user-select: none;
+      text-align: center;
+      color: var(--text);
+      touch-action: none;
+    }
+
+    .tile:active {
+      cursor: grabbing;
+    }
+
+    .tile.selected {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tile.correct {
+      background: var(--good);
+      border-color: var(--good-border);
+      color: #1f5f2d;
+      font-weight: 700;
+    }
+
+    .tile.incorrect {
+      background: var(--bad);
+      border-color: var(--bad-border);
+      color: #9f2230;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 16px;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+    }
+
+    button.secondary {
+      background: #6b7d8a;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f5f8fb;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.good { background: var(--good); }
+    .feedback.bad { background: var(--bad); }
+
+    .end-screen {
+      display: none;
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 14px;
+      background: var(--accent-light);
+    }
+
+    .end-screen.show { display: block; }
+
+    @media (max-width: 700px) {
+      .tile { font-size: 16px; }
+      .slot { min-width: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>Zet de Franse zin in de juiste volgorde</h1>
+      <p class="intro">
+        Sleep de zinsdelen naar de juiste vakjes. Op touchscreen kun je de woorden ook slepen. Je kunt ook een woord in een vakje typen: zodra het precies klopt en overeenkomt met een van de woorden uit de keuzes, wordt dat woord automatisch op die plek gezet.
+      </p>
+
+      <div class="topbar">
+        <div><strong>Set:</strong> <span id="setLabel">Source G</span> &nbsp; | &nbsp; <strong>Zin:</strong> <span id="progress">1 / 1</span></div>
+        <div class="hint">Tip: kijk goed naar vaste combinaties en de volgorde van de vraagzin.</div>
+      </div>
+
+      <div id="translationBox" class="feedback show" style="display:block; background:#edf5f8; margin-top:0; margin-bottom:18px;"></div>
+
+      <div class="sentence-area">
+        <span class="label">Jouw zin</span>
+        <div id="dropzone" class="dropzone"></div>
+
+        <span class="label">Losse zinsdelen</span>
+        <div id="wordbank" class="wordbank"></div>
+      </div>
+
+      <div class="controls">
+        <button id="checkBtn">Nakijken</button>
+        <button id="nextBtn" disabled>Volgende zin</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+      <div id="endScreen" class="end-screen"></div>
+    </div>
+  </div>
+
+  <script>
+    const sourceG = [
+      { nl: "Wat wil je kopen?", fr: ["Qu’est-ce", "que", "tu", "veux", "acheter?"] },
+      { nl: "Ik zoek een cadeau voor Lucas.", fr: ["Je", "cherche", "un", "cadeau", "pour", "Lucas."] },
+      { nl: "Waar houdt hij van?", fr: ["Qu’est-ce", "qu’il", "aime?"] },
+      { nl: "Hij houdt van sport en videogames.", fr: ["Il", "aime", "le", "sport", "et", "les", "jeux", "vidéos."] },
+      { nl: "Wat vindt hij leuk om te dragen?", fr: ["Qu’est-ce", "qu’il", "aime", "porter?"] },
+      { nl: "Hij draagt vaak gympen en een pet.", fr: ["Il", "porte", "souvent", "des", "baskets", "et", "une", "casquette."] },
+      { nl: "Gaan we naar Mode&Co?", fr: ["On", "va", "à", "Mode&Co?"] },
+      { nl: "Oké! Laten we gaan!", fr: ["D’accord!", "On", "y", "va!"] }
+    ];
+
+    const sourceC = [
+      { nl: "Gaan we naar de stad?", fr: ["On", "va", "en", "ville?"] },
+      { nl: "Ik wil een nieuwe jeans.", fr: ["Je", "veux", "un", "nouveau", "jean."] },
+      { nl: "Hoe vind je deze broek?", fr: ["Comment", "tu", "trouves", "ce", "jean?"] },
+      { nl: "Niet slecht.", fr: ["Pas", "mal."] },
+      { nl: "Hoeveel kost het?", fr: ["Il", "coûte", "combien?"] },
+      { nl: "45 euro.", fr: ["45", "euros."] },
+      { nl: "Dat is niet duur.", fr: ["Ce", "n’est", "pas", "cher."] },
+      { nl: "Welke maat heb je?", fr: ["Tu", "fais", "quelle", "taille?"] },
+      { nl: "M.", fr: ["Du", "M."] },
+      { nl: "Wil je het kopen?", fr: ["Tu", "veux", "l’acheter?"] },
+      { nl: "Hij is mooi.", fr: ["Il", "est", "beau."] },
+      { nl: "Hij is te klein.", fr: ["Il", "est", "trop", "petit."] }
+    ];
+
+    let sentences = [...sourceG];
+    let currentSet = 'Source G';
+    let index = 0;
+    let selectedTileId = null;
+
+    const progressEl = document.getElementById('progress');
+    const setLabelEl = document.getElementById('setLabel');
+    const dropzoneEl = document.getElementById('dropzone');
+    const wordbankEl = document.getElementById('wordbank');
+    const feedbackEl = document.getElementById('feedback');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const endScreen = document.getElementById('endScreen');
+    const translationBox = document.getElementById('translationBox');
+
+    const successOptions = ['😊', '😄', '🥳', '🤩', '🎉', '👏', '😁', '🌟'];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeWord(text) {
+      return text
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function clearSelectedTile() {
+      if (!selectedTileId) return;
+      const previous = document.querySelector(`[data-id="${selectedTileId}"]`);
+      if (previous) previous.classList.remove('selected');
+      selectedTileId = null;
+    }
+
+    function selectTile(tile) {
+      if (!tile || tile.dataset.locked === 'true') return;
+      clearSelectedTile();
+      selectedTileId = tile.dataset.id;
+      tile.classList.add('selected');
+    }
+
+    function moveTileToSlot(tile, slot) {
+      if (!tile || !slot || tile.dataset.locked === 'true') return;
+
+      const existingTile = slot.querySelector('.tile');
+      if (existingTile) {
+        if (existingTile.dataset.locked === 'true') return;
+        existingTile.classList.remove('correct', 'incorrect', 'selected');
+        existingTile.dataset.locked = 'false';
+        wordbankEl.appendChild(existingTile);
+      }
+
+      tile.classList.remove('incorrect', 'selected');
+      slot.appendChild(tile);
+      slot.classList.add('has-tile');
+      const input = slot.querySelector('.slot-input');
+      if (input) input.value = '';
+      selectedTileId = null;
+    }
+
+    function moveTileToWordbank(tile) {
+      if (!tile || tile.dataset.locked === 'true') return;
+      const parentSlot = tile.parentElement;
+      if (parentSlot && parentSlot.classList.contains('slot')) {
+        parentSlot.classList.remove('has-tile');
+      }
+      tile.classList.remove('correct', 'selected');
+      tile.classList.add('incorrect');
+      tile.dataset.locked = 'false';
+      wordbankEl.appendChild(tile);
+      selectedTileId = null;
+    }
+
+    function tryTypedWord(slot, typedValue) {
+      const normalizedTyped = normalizeWord(typedValue);
+      if (!normalizedTyped) return;
+      const availableTiles = [...wordbankEl.querySelectorAll('.tile')];
+      const matchingTile = availableTiles.find((tile) => normalizeWord(tile.dataset.text) === normalizedTyped);
+      if (!matchingTile) return;
+      moveTileToSlot(matchingTile, slot);
+    }
+
+    function createTile(text, id) {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.textContent = text;
+      tile.draggable = true;
+      tile.dataset.id = id;
+      tile.dataset.text = text;
+      tile.dataset.locked = 'false';
+
+      tile.addEventListener('dragstart', (e) => {
+        if (tile.dataset.locked === 'true') {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.setData('text/plain', id);
+      });
+
+      tile.addEventListener('click', () => {
+        if (tile.parentElement === wordbankEl) {
+          selectTile(tile);
+        } else if (tile.parentElement && tile.parentElement.classList.contains('slot') && tile.dataset.locked !== 'true') {
+          moveTileToWordbank(tile);
+        }
+      });
+
+      return tile;
+    }
+
+    function createSlot(slotIndex) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.dataset.index = String(slotIndex);
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'slot-input';
+      input.placeholder = 'klik/typ';
+      input.setAttribute('aria-label', `Vakje ${slotIndex + 1}`);
+
+      input.addEventListener('input', () => {
+        tryTypedWord(slot, input.value);
+      });
+
+      slot.appendChild(input);
+
+      slot.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        slot.classList.add('over');
+      });
+
+      slot.addEventListener('dragleave', () => {
+        slot.classList.remove('over');
+      });
+
+      slot.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slot.classList.remove('over');
+        const id = e.dataTransfer.getData('text/plain');
+        const draggedTile = document.querySelector(`[data-id="${id}"]`);
+        if (!draggedTile || draggedTile.dataset.locked === 'true') return;
+        moveTileToSlot(draggedTile, slot);
+      });
+
+      slot.addEventListener('click', (e) => {
+        if (e.target === input) return;
+        if (!selectedTileId) return;
+        const selectedTile = document.querySelector(`[data-id="${selectedTileId}"]`);
+        if (!selectedTile) return;
+        moveTileToSlot(selectedTile, slot);
+      });
+
+      return slot;
+    }
+
+    wordbankEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      wordbankEl.classList.add('over');
+    });
+
+    wordbankEl.addEventListener('dragleave', () => {
+      wordbankEl.classList.remove('over');
+    });
+
+    wordbankEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      wordbankEl.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain');
+      const tile = document.querySelector(`[data-id="${id}"]`);
+      if (!tile || tile.dataset.locked === 'true') return;
+      moveTileToWordbank(tile);
+    });
+
+    wordbankEl.addEventListener('click', (e) => {
+      if (e.target === wordbankEl) clearSelectedTile();
+    });
+
+    function clearFeedback() {
+      feedbackEl.className = 'feedback';
+      feedbackEl.innerHTML = '';
+    }
+
+    function getRandomSuccessSmiley() {
+      const randomIndex = Math.floor(Math.random() * successOptions.length);
+      return successOptions[randomIndex];
+    }
+
+    function renderSentence() {
+      clearSelectedTile();
+      clearFeedback();
+      nextBtn.disabled = true;
+      checkBtn.disabled = false;
+      endScreen.className = 'end-screen';
+      endScreen.innerHTML = '';
+
+      const sentenceObj = sentences[index];
+      const sentence = sentenceObj.fr;
+      setLabelEl.textContent = currentSet;
+      progressEl.textContent = `${index + 1} / ${sentences.length}`;
+      translationBox.innerHTML = `<strong>Vertaling:</strong> ${sentenceObj.nl}`;
+
+      dropzoneEl.innerHTML = '';
+      wordbankEl.innerHTML = '';
+
+      sentence.forEach((_, slotIndex) => {
+        dropzoneEl.appendChild(createSlot(slotIndex));
+      });
+
+      const shuffledWords = shuffle(
+        sentence.map((word, wordIndex) => ({
+          word,
+          id: `${currentSet}-${index}-${wordIndex}-${Math.random().toString(36).slice(2, 7)}`
+        }))
+      );
+
+      shuffledWords.forEach((item) => {
+        wordbankEl.appendChild(createTile(item.word, item.id));
+      });
+    }
+
+    function getSlots() {
+      return [...dropzoneEl.querySelectorAll('.slot')];
+    }
+
+    function getPlacedWords() {
+      return getSlots().map((slot) => {
+        const tile = slot.querySelector('.tile');
+        return tile ? tile.dataset.text : null;
+      });
+    }
+
+    function checkAnswer() {
+      const sentence = sentences[index].fr;
+      const placedWords = getPlacedWords();
+      const slots = getSlots();
+
+      if (placedWords.includes(null)) {
+        feedbackEl.className = 'feedback show bad';
+        feedbackEl.textContent = 'Vul eerst alle vakjes in voordat je nakijkt.';
+        return;
+      }
+
+      let allCorrect = true;
+      const incorrectTiles = [];
+
+      slots.forEach((slot, slotIndex) => {
+        const tile = slot.querySelector('.tile');
+        if (!tile) return;
+
+        tile.classList.remove('correct', 'incorrect');
+        tile.dataset.locked = 'false';
+
+        if (tile.dataset.text === sentence[slotIndex]) {
+          tile.classList.add('correct');
+          tile.dataset.locked = 'true';
+        } else {
+          tile.classList.add('incorrect');
+          incorrectTiles.push(tile);
+          allCorrect = false;
+        }
+      });
+
+      if (!allCorrect) {
+        incorrectTiles.forEach((tile) => {
+          const parentSlot = tile.parentElement;
+          if (parentSlot && parentSlot.classList.contains('slot')) {
+            parentSlot.removeChild(tile);
+            parentSlot.classList.remove('has-tile');
+          }
+          wordbankEl.appendChild(tile);
+        });
+
+        feedbackEl.className = 'feedback show bad';
+        feedbackEl.innerHTML = 'Nog niet helemaal goed. Groen = goed, rood = fout. De rode woorden staan weer onderaan en kun je direct opnieuw in de zin slepen.';
+        nextBtn.disabled = true;
+        return;
+      }
+
+      feedbackEl.className = 'feedback show good';
+      feedbackEl.innerHTML = `<div style="font-size:34px; text-align:center; line-height:1;">${getRandomSuccessSmiley()}</div>`;
+      nextBtn.disabled = false;
+    }
+
+    function nextSentence() {
+      index += 1;
+      if (index >= sentences.length) {
+        showMenu();
+        return;
+      }
+      renderSentence();
+    }
+
+    function showMenu() {
+      dropzoneEl.innerHTML = '';
+      wordbankEl.innerHTML = '';
+      clearFeedback();
+      clearSelectedTile();
+      checkBtn.disabled = true;
+      nextBtn.disabled = true;
+      progressEl.textContent = `${sentences.length} / ${sentences.length}`;
+      endScreen.className = 'end-screen show';
+
+      if (currentSet !== 'Source G') {
+        endScreen.innerHTML = `
+          <h2>Klaar!</h2>
+          <div class="controls" style="margin-top:16px;">
+            <button id="restartGBtn">Opnieuw starten met source G</button>
+          </div>
+        `;
+        document.getElementById('restartGBtn').addEventListener('click', startG);
+        return;
+      }
+
+      endScreen.innerHTML = `
+        <h2>Klaar met deze set!</h2>
+        <div class="controls" style="margin-top:16px;">
+          <button id="startCBtn">Oefen source C</button>
+          <button id="startMixBtn" class="secondary">Oefen C + G</button>
+        </div>
+      `;
+      document.getElementById('startCBtn').addEventListener('click', startC);
+      document.getElementById('startMixBtn').addEventListener('click', startMix);
+    }
+
+    function startG() {
+      currentSet = 'Source G';
+      sentences = [...sourceG];
+      index = 0;
+      renderSentence();
+    }
+
+    function startC() {
+      currentSet = 'Source C';
+      sentences = [...sourceC];
+      index = 0;
+      renderSentence();
+    }
+
+    function startMix() {
+      currentSet = 'Source C + G';
+      sentences = shuffle([...sourceG, ...sourceC]);
+      index = 0;
+      renderSentence();
+    }
+
+    function runSelfTests() {
+      console.assert(normalizeWord(" Qu’est-ce ") === "qu'est-ce", 'normalizeWord should normalize apostrophes and spaces');
+      console.assert(sourceG.length === 8, 'source G should have 8 zinnen');
+      console.assert(sourceC.length === 12, 'source C should have 12 zinnen');
+      const testSlot = createSlot(0);
+      console.assert(!!testSlot.querySelector('.slot-input'), 'slot should contain input field');
+      const testTile = createTile('Bonjour', 'test-id');
+      console.assert(testTile.dataset.text === 'Bonjour', 'tile should keep original text');
+      console.assert(successOptions.length >= 5, 'there should be multiple success smileys');
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', nextSentence);
+
+    runSelfTests();
+    startG();
+  </script>
+</body>
+</html>
